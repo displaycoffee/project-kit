@@ -17,9 +17,8 @@ npm install --save-dev @displaycoffee/styles sass
 .button {
 	@include mixins.flex-layout((flex-flow: row nowrap, align-items: center));
 	padding: functions.em(12px);
-
 	@include mixins.respond(768px) {
-		padding: functions.em(16px);
+		padding: functions.em(16px, 'rem');
 	}
 }
 ```
@@ -34,12 +33,12 @@ Vite resolves these paths from `node_modules` without any extra config. Other Sa
 
 ### mixins
 
-- **Layout** - `flex`, `flex-child`, `flex-direction`, `flex-display`, `flex-flow`, `flex-icon-align`, `flex-layout`, `flex-parent`, `flex-spacer-align`, `flex-wrap`, `gap`, `gap-width`, `grid-columns`, `grid-layout`, `inline-block`, `position`, `position-fill`, `sizing`, `fluid-sizing`.
+- **Layout** - `flex-layout`, `gap-width`, `grid-layout`, `position`, `position-fill`, `sizing`.
 - **Responsive** - `respond($breakpoint, $rule: 'min-width')` wraps `@content` in a media query. Unitless breakpoints get `px`.
-- **Text** - `ellipsis`, `line-clamp`, `text-decoration`, `text-decoration-color`, `placeholder`.
-- **Images and icons** - `image-base`, `object-fit`, `icon-sizing`.
-- **Visuals** - `border-radius`, `gradient`, `gradient-stripes`, `scrollbar`.
-- **Animation** - `animate`, `animate-spin`, `animate-loading`, `transform`, `transition`, `toggle-content`.
+- **Text** - `ellipsis`, `line-clamp`, `text-decoration`, `placeholder`.
+- **Images and icons** - `object-fit`, `icon-sizing`.
+- **Visuals** - `gradient`, `gradient-stripes`, `scrollbar`.
+- **Animation** - `animate-spin`, `animate-loading`, `toggle-content`.
 - **Utilities** - `clearfix`, `if-exists` (only outputs properties whose values aren't `false`), `sr-only`.
 
 See the comments in `_mixins.scss` for arguments and examples.
