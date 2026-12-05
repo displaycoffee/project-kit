@@ -1,29 +1,44 @@
 {
 	"name": "@displaycoffee/burmecia",
-	"description": "Build scripts and Vite helpers for Burmecia-based React projects.",
-	"version": "1.1.2",
+	"description": "Build scripts, Vite helpers, and the shared @displaycoffee/common styles and scripts for Burmecia-based React projects.",
+	"version": "2.0.0",
 	"type": "module",
 	"author": "displaycoffee",
 	"license": "ISC",
 	"homepage": "https://github.com/displaycoffee/project-kit/tree/production/burmecia#readme",
 	"exports": {
-		"./vite": "./vite.js"
+		"./functions": {
+			"sass": "./src/_core/styles/_functions.scss"
+		},
+		"./mixins": {
+			"sass": "./src/_core/styles/_mixins.scss"
+		},
+		"./hooks": "./src/_core/scripts/hooks.ts",
+		"./tokens": {
+			"types": "./src/_core/scripts/tokens.d.ts",
+			"default": "./src/_core/scripts/tokens.js"
+		},
+		"./utils": "./src/_core/scripts/utils.ts",
+		"./utils-types": "./src/_core/scripts/utils-types.d.ts",
+		"./vite": "./build/vite.js"
 	},
 	"bin": {
-		"burmecia": "cli.js"
+		"burmecia": "build/cli.js"
 	},
 	"files": [
-		"cli.js",
-		"vite.js",
-		"scripts"
+		"build",
+		"src"
 	],
 	"engines": {
 		"node": ">=22.18.0"
 	},
 	"dependencies": {
-		"@displaycoffee/tokens": "^2.0.0"
+		"@displaycoffee/common": "^1.0.0"
 	},
 	"peerDependencies": {
+		"@tanstack/react-router": "^1.0.0",
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0",
 		"vite": "^8.0.0"
 	},
 	"repository": {

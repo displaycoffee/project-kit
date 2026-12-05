@@ -1,0 +1,269 @@
+// Built-in Sass modules
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+
+// Animate - spin
+// Example: animation: spin 2s infinite linear;
+@mixin animate-spin {
+	@keyframes spin {
+		0% {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(1turn);
+		}
+	}
+}
+
+// Animate - loading
+// Example: animation: loading 2s infinite linear;
+// Note: the element needs position: absolute inside a position: relative, overflow: hidden track
+@mixin animate-loading {
+	@keyframes loading {
+		from {
+			left: -200px;
+			width: 30%;
+		}
+		50% {
+			width: 30%;
+		}
+		70% {
+			width: 70%;
+		}
+		80% {
+			left: 50%;
+		}
+		95% {
+			left: 120%;
+		}
+		to {
+			left: 100%;
+		}
+	}
+}
+
+// Clearfix
+@mixin clearfix($selector) {
+	#{$selector}:before, #{$selector}:after {
+		content: '';
+		display: table;
+	}
+	#{$selector}:after {
+		clear: both;
+		zoom: 1;
+	}
+}
+
+// Set text overflow with ellipsis
+@mixin ellipsis {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+// Flex layout - sass map of flex properties / values
+// Example: @include mixins.flex-layout((flex-flow: row nowrap, align-items: center)) or @include mixins.flex-layout
+// If map is not defined, defaults to display: flex and flex-flow: row wrap
+@mixin flex-layout($map: ()) {
+	$flow: map.get($map, 'flex-flow');
+	@if $flow {
+		flex-flow: $flow;
+	} @else {
+		flex-flow: row wrap;
+	}
+	$display: map.get($map, 'display');
+	@if $display == flex or $display == inline-flex {
+		display: $display;
+	} @else {
+		display: flex;
+	}
+	@each $name, $value in $map {
+		@if $name == align-content or $name == align-items or $name == justify-content {
+			#{$name}: $value;
+		}
+	}
+}
+
+// Calculate child width when parent has gap (gap calculates differently when child width is a %)
+@mixin gap-width($gap, $columns) {
+	$columns-adjust: $columns - 1;
+	width: calc((100% - ($gap * $columns-adjust)) / $columns);
+}
+
+// Basic linear gradient
+@mixin gradient($color-03, $color-04, $direction-01, $direction-02) {
+	background-color: $color-03;
+	background-image: linear-gradient($direction-01, $color-03, $color-04);
+}
+
+// Gradient - generate strips for gradients
+@mixin gradient-stripes($map) {
+	// Variables for calculating colors for gradients
+	$length: list.length($map);
+	$divider: calc(100 / $length);
+	$separator: ',';
+
+	// Gradients string
+	$gradients: '';
+	$gradients-fallback: '';
+
+	// Loop through colors and process gradient rule
+	@each $color in $map {
+		$index: list.index($map, $color) - 1;
+		$percentage: if(sass($index == 0): ($index + 1) * $divider; else: $index * $divider);
+		@if ($index == 0) {
+			$gradients: $gradients + ($color ($percentage * 1%));
+			$gradients-fallback: $color;
+		} @else {
+			$first-color: $separator $color ($percentage * 1%);
+			$second-color: if(sass($index == $length - 1): ($separator $color); else: ($separator $color (($percentage + $divider) * 1%)));
+			$gradients: $gradients + #{$first-color} + #{$second-color};
+		}
+	}
+
+	// CSS rules
+	background-color: $gradients-fallback;
+	background-image: linear-gradient(#{$gradients});
+}
+
+// Grid layout - auto-fill columns that are at least $width wide, with a gap
+// Example: @include mixins.grid-layout(10px, 200px)
+@mixin grid-layout($gap: 5px, $width) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax($width, 1fr));
+	gap: $gap;
+}
+
+// Resize icons
+@mixin icon-sizing($size) {
+	@if $size {
+		@include sizing($size, $size);
+		line-height: $size;
+	}
+}
+
+// Line clamp settings
+@mixin line-clamp($lines) {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	-webkit-line-clamp: $lines;
+}
+
+// Image / object fit properties
+@mixin object-fit($position, $fit) {
+	object-position: $position;
+	object-fit: $fit;
+}
+
+// Mixin for positioning
+// Note: arguments left as null aren't output (Sass skips null values), so pass $type: null to only set offsets
+@mixin position($type: absolute, $top: null, $bottom: null, $left: null, $right: null, $inset: null, $z: null) {
+	// Check if all four offsets are 0, so they can be set with inset
+	$horizontal-equal: ($left == 0 or $left == 0px) and ($right == 0 or $right == 0px);
+	$vertical-equal: ($top == 0 or $top == 0px) and ($bottom == 0 or $bottom == 0px);
+
+	// Set styles
+	position: $type;
+	@if $inset != null {
+		inset: $inset;
+	} @else if $horizontal-equal and $vertical-equal {
+		inset: 0;
+	} @else {
+		top: $top;
+		bottom: $bottom;
+		left: $left;
+		right: $right;
+	}
+	z-index: $z;
+}
+
+// Absolute positioning to fill area
+@mixin position-fill($margin: auto, $z: null) {
+	@include position($inset: 0, $z: $z);
+	margin: $margin;
+}
+
+// Responsive media query rule
+@mixin respond($breakpoint, $rule: 'min-width') {
+	$unitValues: 'px' 'cm' 'mm' 'in' 'pt' 'pc' 'dpi' 'dpcm' 'dppx' 'em' 'ex' 'rem' '%' 'vw' 'vh' 'vmin' 'vmax';
+	@if not list.index(('min-width', 'max-width'), $rule) {
+		@error "respond() $rule must be 'min-width' or 'max-width', got '#{$rule}'.";
+	}
+	@if list.index($unitValues, math.unit($breakpoint)) == null {
+		$breakpoint: $breakpoint + 'px';
+	}
+	@media only screen and (#{$rule}: $breakpoint) {
+		@content;
+	}
+}
+
+// Scrollbar
+// Note: colors left as null aren't output, and Sass drops the empty track or thumb rule
+@mixin scrollbar($selector, $width, $height, $scrollbar-color-track: null, $scrollbar-color-thumb: null) {
+	#{$selector}::-webkit-scrollbar {
+		width: $width;
+		height: $height;
+	}
+	#{$selector}::-webkit-scrollbar-track {
+		background: $scrollbar-color-track;
+	}
+	#{$selector}::-webkit-scrollbar-thumb {
+		background: $scrollbar-color-thumb;
+	}
+}
+
+// Quick width and height sizing
+@mixin sizing($width, $height) {
+	width: $width;
+	height: $height;
+}
+
+// Screen reader only (hides elements)
+@mixin sr-only($is-important: false) {
+	$important: if(sass($is-important == true): ' !important'; else: '');
+	position: absolute#{$important};
+	width: 1px#{$important};
+	height: 1px#{$important};
+	padding: 0#{$important};
+	margin: -1px#{$important};
+	overflow: hidden#{$important};
+	clip: rect(0, 0, 0, 0)#{$important};
+	white-space: nowrap#{$important};
+	border: 0#{$important};
+}
+
+// Text-decoration styles - all
+@mixin text-decoration($thickness: 2px, $offset: 2px, $color: inherit) {
+	text-decoration: underline;
+	text-decoration-color: $color;
+	text-decoration-thickness: $thickness;
+	text-underline-offset: $offset;
+}
+
+// For hiding / showing content
+@mixin toggle-content($state, $transition: false) {
+	@if $state == collapsed {
+		opacity: 0;
+		visibility: hidden;
+		transform: scaleY(0);
+	}
+	@if $state == expanded {
+		visibility: visible;
+		opacity: 1;
+		transform: scaleY(1);
+		transform-origin: top;
+	}
+	@if $transition == true {
+		$transform-props: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
+		transition: $transform-props;
+	}
+}
+
+// Placeholder
+// Examples: @include mixins.placeholder {}, :focus{ @include mixins.placeholder {} }, or input { @include mixins.placeholder {} }
+// Note: placeholder goes at the bottom because it messes up editor highlighting for any mixin below it
+@mixin placeholder {
+	&::placeholder {@content}
+}

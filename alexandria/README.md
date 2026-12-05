@@ -5,17 +5,50 @@ Dev and build scripts, a Next.js config helper, and head helpers for projects ba
 ### Install
 
 ```
-npm install @displaycoffee/alexandria @displaycoffee/scripts
-npm install --save-dev @displaycoffee/tokens @iconify-json/lucide prettier
+npm install @displaycoffee/alexandria
+npm install --save-dev @iconify-json/lucide prettier sass
 ```
 
 Requires Node 22.18 or newer. `next`, `react-dom` and `prettier` are peer dependencies.
+
+### Shared styles and scripts
+
+This package forwards [`@displaycoffee/common`](https://www.npmjs.com/package/@displaycoffee/common) (installed with it), so a project only needs `@displaycoffee/alexandria`:
+
+```scss
+@use 'pkg:@displaycoffee/alexandria/functions';
+@use 'pkg:@displaycoffee/alexandria/mixins';
+```
+
+```ts
+import { useRespond, useViewTransition } from '@displaycoffee/alexandria/hooks';
+import { getFonts } from '@displaycoffee/alexandria/tokens';
+import { utils } from '@displaycoffee/alexandria/utils';
+import type { UtilsType } from '@displaycoffee/alexandria/utils-types';
+```
+
+Next.js resolves `pkg:` URLs without extra config. See the `common` README for what each file includes.
+
+### Structure
+
+- **src/_core** - The forwarded `common` styles and scripts, and the Next.js hooks.
+- **src/layout/head** - The head helpers.
+- **build** - The `alexandria` command, its scripts, and the Next.js config helper.
+
+### hooks
+
+`@displaycoffee/alexandria/hooks` has the shared hooks from `common` (`useFormattedId`, `useRespond`), plus these for Next.js (App Router) client components:
+
+- **useAvailableMinHeight(ref)** - `setAvailableMinHeight` for a React ref, re-measuring on each route change (using `usePathname()`).
+- **useBodyClass(defaultPrefix)** - Adds a `page-*` class to `body` for the current route (e.g. `/some/path` to `page-some-path`), using `page-<defaultPrefix>` on the home page. The class is added after hydration, so it isn't in the server HTML on first load.
+- **useViewTransition()** - Returns a click handler that runs a `router.push()` navigation (or a state update) inside a View Transition. Since `router.push()` can't be awaited, it waits for the new pathname to render (capped at 2 seconds), then briefly for visible images to load. It also names a new `.content` element when moving between route groups swaps the layout.
 
 ### Commands
 
 Run these from the project root (npm scripts do this automatically). They follow the Alexandria folder layout: tokens in `src/_core/tokens` and the icon list in `src/_core/data/icons.json`.
 
 - **alexandria dev** - Runs the token and icon generators, starts `next dev --experimental-https`, and re-runs a generator when its sources change (`src/_core/tokens/*.json` except `theme.json`, and `src/_core/data/icons.json`). Extra arguments are passed to `next dev`, e.g. `npm run dev -- --port 3001`. Turbopack has no plugin API, so this runs alongside Next instead of inside `next.config.ts` like `@displaycoffee/burmecia`'s `tokensWatch()` Vite plugin.
+- **alexandria tokens** - Runs `tokens-generate` from `@displaycoffee/common` once (`alexandria dev` already runs and watches it).
 - **alexandria icons** - Builds `src/_core/data/icons.ts` with only the icons listed in `icons.json`, so full icon sets never reach the browser. `icons.json` is `{ "<set prefix>": [...names] }`, and each set needs its `@iconify-json/<prefix>` package installed. Icons from `lucide` stay unprefixed (`x`), others are keyed `prefix:name`.
 
 Example `package.json` scripts:
@@ -23,7 +56,7 @@ Example `package.json` scripts:
 ```json
 "dev": "alexandria dev",
 "generate:icons": "alexandria icons",
-"generate:tokens": "tokens-generate",
+"generate:tokens": "alexandria tokens",
 "build": "npm run generate:tokens && npm run generate:icons && next build"
 ```
 
@@ -35,7 +68,7 @@ import { createNextConfig } from '@displaycoffee/alexandria/next';
 export default createNextConfig(__dirname);
 ```
 
-- **createNextConfig(projectPath, config?)** - Turns on the React Compiler and typed routes, sets `turbopack.root` and `outputFileTracingRoot` to the folder above the project (the shared npm workspace, since Next only looks for a lockfile inside the project's Git repo), transpiles `@displaycoffee/alexandria` and `@displaycoffee/scripts` (they ship TypeScript source), and adds `src` as a Sass load path so styles can `@use '_core/styles/_theme'`. Project-specific options go in `config`; `transpilePackages` and `sassOptions.loadPaths` are added to rather than replaced.
+- **createNextConfig(projectPath, config?)** - Turns on the React Compiler and typed routes, sets `turbopack.root` and `outputFileTracingRoot` to the folder above the project (the shared npm workspace, since Next only looks for a lockfile inside the project's Git repo), transpiles `@displaycoffee/alexandria` and `@displaycoffee/common` (they ship TypeScript source), and adds `src` as a Sass load path so styles can `@use '_core/styles/_theme'`. Project-specific options go in `config`; `transpilePackages` and `sassOptions.loadPaths` are added to rather than replaced.
 
 ### Head helpers
 
