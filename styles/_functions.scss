@@ -5,24 +5,24 @@
 // PX to EM/REM conversion
 // From https://css-tricks.com/snippets/sass/px-to-em-functions
 @function em($pixels, $unit: em, $context: 16px) {
-	@if (math.is-unitless($pixels)) {
+	@if math.is-unitless($pixels) {
 		$pixels: $pixels * 1px;
 	}
-	@if (math.is-unitless($context)) {
+	@if math.is-unitless($context) {
 		$context: $context * 1px;
 	}
-	$multiplier: 1em;
-	@if ($unit == 'rem') {
-		$multiplier: 1rem;
-	}
+	$multiplier: if(sass($unit == rem): 1rem; else: 1em);
 	@return calc($pixels / $context * $multiplier);
 }
 
 // Helper function to replace characters in a string
 @function string-replace($string, $search, $replace: '') {
 	$index: string.index($string, $search);
-	$return-string: if(sass($index): string.slice($string, 1, $index - 1) + $replace + string-replace(string.slice($string, $index + string.length($search)), $search, $replace); else: $string);
-	@return $return-string;
+	// Note: an empty $search would match at position 1 forever, so it returns the string unchanged
+	@if not $index or $search == '' {
+		@return $string;
+	}
+	@return string.slice($string, 1, $index - 1) + $replace + string-replace(string.slice($string, $index + string.length($search)), $search, $replace);
 }
 
 // Encode svg (mostly for use in background-image)

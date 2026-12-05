@@ -37,7 +37,7 @@ const scriptPath = fileURLToPath(import.meta.resolve('@displaycoffee/tokens/gene
 - Add as a static variable in `scss` files by adding `"$extensions": { "static": true }`. The `breakpoint`, `font`, and `spacing` tokens are static by default, so they stay plain Sass values and are left out of `:root`.
 - Customize a value for dark mode by using `"$extensions": { "dark": "#ffffff" }`. This only applies to tokens that end up in `:root`.
 - Themes are set with the `setting.theme` tokens. `setting.theme.default` is the theme `$value` is written for (`light` or `dark`). For a dark-first project, set it to `dark` and use `"$extensions": { "light": "#ffffff" }` instead. Set `setting.theme.system` to `false` if only a manual `[data-theme]` toggle should switch themes, not the OS setting.
-- Set a value to `false` to leave it unset (`$name: false` in Sass). The build fails if another token references an unset token.
+- Set a value to `false` to leave it unset (`$name: null` in Sass, so declarations using it are skipped). The build fails if another token references an unset token.
 
 ### Helpers
 

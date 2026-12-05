@@ -39,6 +39,6 @@ Vite resolves these paths from `node_modules` without any extra config. Other Sa
 - **Images and icons** - `object-fit`, `icon-sizing`.
 - **Visuals** - `gradient`, `gradient-stripes`, `scrollbar`.
 - **Animation** - `animate-spin`, `animate-loading`, `toggle-content`.
-- **Utilities** - `clearfix`, `if-exists` (only outputs properties whose values aren't `false`), `sr-only`.
+- **Utilities** - `clearfix`, `sr-only`.
 
 See the comments in `_mixins.scss` for arguments and examples.

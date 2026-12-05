@@ -47,7 +47,7 @@ const isStatic = (token) => staticCategories.includes(token.path[0]) || (token.$
 /* Note: e.g. build-only values like font file paths, or values that are only referenced by other tokens */
 const isSassExcluded = (token) => (token.$extensions?.sass ?? token.original?.$extensions?.sass) === false;
 
-/* Tokens set to false aren't used in this project, so they're left out of :root and output as $name: false in Sass */
+/* Tokens set to false aren't used in this project, so they're left out of :root and output as $name: null in Sass (Sass skips null declarations) */
 const isUnset = (token) => token.$value === false;
 
 /* Fail the build if a token uses an unset (false) token inside a larger value, e.g. color-mix(in srgb, {color.unused} 50%, transparent) */
@@ -103,13 +103,13 @@ StyleDictionary.registerFormat({
 	},
 });
 
-/* Format tokens as Sass variables that point to their custom properties (static tokens get their plain value, unset tokens get false) */
+/* Format tokens as Sass variables that point to their custom properties (static tokens get their plain value, unset tokens get null) */
 /* Note: this outputs no CSS, so it's safe to @use in any stylesheet */
 StyleDictionary.registerFormat({
 	name: 'scss/theme-variables',
 	format: ({ dictionary }) => {
 		const sassVars = dictionary.allTokens
-			.map((token) => `$${token.name}: ${isUnset(token) || isStatic(token) ? token.$value : `var(--${token.name})`};`)
+			.map((token) => `$${token.name}: ${isUnset(token) ? 'null' : isStatic(token) ? token.$value : `var(--${token.name})`};`)
 			.join('\n');
 		return `${comment}\n${sassVars}`;
 	},

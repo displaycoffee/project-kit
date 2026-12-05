@@ -137,18 +137,9 @@
 
 // Resize icons
 @mixin icon-sizing($size) {
-	@if $size != false {
+	@if $size {
 		@include sizing($size, $size);
 		line-height: $size;
-	}
-}
-
-// Check if shared variables are set before setting css values
-@mixin if-exists($map) {
-	@each $name, $value in $map {
-		@if $name != selector and ($name != '' and $value != false) {
-			#{$name}: $value;
-		}
 	}
 }
 
@@ -166,39 +157,32 @@
 	object-fit: $fit;
 }
 
-// Placeholder
-// Examples: @include mixins.placeholder {}, :focus{ @include mixins.placeholder {} }, or input { @include mixins.placeholder {} }
-@mixin placeholder {
-	&::placeholder {@content}
-}
-
 // Mixin for positioning
-@mixin position($type: '', $top: '', $bottom: '', $left: '', $right: '', $z: '') {
-	@if ($type != '') {
-		position: $type;
-	}
-	@if ($top != '') {
+// Note: arguments left as null aren't output (Sass skips null values), so pass $type: null to only set offsets
+@mixin position($type: absolute, $top: null, $bottom: null, $left: null, $right: null, $inset: null, $z: null) {
+	// Check if all four offsets are 0, so they can be set with inset
+	$horizontal-equal: ($left == 0 or $left == 0px) and ($right == 0 or $right == 0px);
+	$vertical-equal: ($top == 0 or $top == 0px) and ($bottom == 0 or $bottom == 0px);
+
+	// Set styles
+	position: $type;
+	@if $inset != null {
+		inset: $inset;
+	} @else if $horizontal-equal and $vertical-equal {
+		inset: 0;
+	} @else {
 		top: $top;
-	}
-	@if ($bottom != '') {
 		bottom: $bottom;
-	}
-	@if ($left != '') {
 		left: $left;
-	}
-	@if ($right != '') {
 		right: $right;
 	}
-	@if ($z != '') {
-		z-index: $z;
-	}
+	z-index: $z;
 }
 
 // Absolute positioning to fill area
-@mixin position-fill($margin: '', $z: '') {
-	$var-margin: if(sass($margin != ''): $margin; else: auto);
-	@include position($type: absolute, $top: 0, $bottom: 0, $right: 0, $left: 0, $z: $z);
-	margin: $var-margin;
+@mixin position-fill($margin: auto, $z: null) {
+	@include position($inset: 0, $z: $z);
+	margin: $margin;
 }
 
 // Responsive media query rule
@@ -216,22 +200,17 @@
 }
 
 // Scrollbar
-@mixin scrollbar($selector, $width, $height, $s-color-01: '', $s-color-02: '') {
+// Note: colors left as null aren't output, and Sass drops the empty track or thumb rule
+@mixin scrollbar($selector, $width, $height, $scrollbar-color-track: null, $scrollbar-color-thumb: null) {
 	#{$selector}::-webkit-scrollbar {
 		width: $width;
-	}
-	#{$selector}::-webkit-scrollbar {
 		height: $height;
 	}
-	@if $s-color-01 != '' {
-		#{$selector}::-webkit-scrollbar-track {
-			background: $s-color-01;
-		}
+	#{$selector}::-webkit-scrollbar-track {
+		background: $scrollbar-color-track;
 	}
-	@if $s-color-02 != '' {
-		#{$selector}::-webkit-scrollbar-thumb {
-			background: $s-color-02;
-		}
+	#{$selector}::-webkit-scrollbar-thumb {
+		background: $scrollbar-color-thumb;
 	}
 }
 
@@ -264,7 +243,7 @@
 }
 
 // For hiding / showing content
-@mixin toggle-content($state, $transition: '') {
+@mixin toggle-content($state, $transition: false) {
 	@if $state == collapsed {
 		opacity: 0;
 		visibility: hidden;
@@ -276,8 +255,15 @@
 		transform: scaleY(1);
 		transform-origin: top;
 	}
-	@if ($transition == true) {
+	@if $transition == true {
 		$transform-props: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
 		transition: $transform-props;
 	}
+}
+
+// Placeholder
+// Examples: @include mixins.placeholder {}, :focus{ @include mixins.placeholder {} }, or input { @include mixins.placeholder {} }
+// Note: placeholder goes at the bottom because it messes up editor highlighting for any mixin below it
+@mixin placeholder {
+	&::placeholder {@content}
 }
