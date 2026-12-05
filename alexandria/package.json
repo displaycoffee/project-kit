@@ -1,35 +1,49 @@
 {
 	"name": "@displaycoffee/alexandria",
-	"description": "Dev and build scripts, Next.js config, and head helpers for Alexandria-based Next.js projects.",
-	"version": "1.0.0",
+	"description": "Dev and build scripts, Next.js config, head helpers, and the shared @displaycoffee/common styles and scripts for Alexandria-based Next.js projects.",
+	"version": "2.0.0",
 	"type": "module",
 	"author": "displaycoffee",
 	"license": "ISC",
 	"homepage": "https://github.com/displaycoffee/project-kit/tree/production/alexandria#readme",
 	"exports": {
-		"./layout/head": "./layout/head/head.ts",
-		"./next": "./next.js"
+		"./functions": {
+			"sass": "./src/_core/styles/_functions.scss"
+		},
+		"./mixins": {
+			"sass": "./src/_core/styles/_mixins.scss"
+		},
+		"./hooks": "./src/_core/scripts/hooks.ts",
+		"./layout/head": "./src/layout/head/head.ts",
+		"./next": {
+			"types": "./build/next.d.ts",
+			"default": "./build/next.js"
+		},
+		"./tokens": {
+			"types": "./src/_core/scripts/tokens.d.ts",
+			"default": "./src/_core/scripts/tokens.js"
+		},
+		"./utils": "./src/_core/scripts/utils.ts",
+		"./utils-types": "./src/_core/scripts/utils-types.d.ts"
 	},
 	"bin": {
-		"alexandria": "cli.js"
+		"alexandria": "build/cli.js"
 	},
 	"files": [
-		"cli.js",
-		"layout",
-		"next.d.ts",
-		"next.js",
-		"scripts"
+		"build",
+		"src"
 	],
 	"engines": {
 		"node": ">=22.18.0"
 	},
 	"dependencies": {
-		"@displaycoffee/tokens": "^2.0.0",
+		"@displaycoffee/common": "^1.0.0",
 		"@iconify/utils": "^3.1.7"
 	},
 	"peerDependencies": {
 		"next": "^16.0.0",
 		"prettier": "^3.0.0",
+		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
 	},
 	"repository": {

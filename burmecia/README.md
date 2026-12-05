@@ -5,10 +5,41 @@ Build scripts and Vite helpers for projects based on [Burmecia](https://github.c
 ### Install
 
 ```
-npm install --save-dev @displaycoffee/burmecia @displaycoffee/tokens vite
+npm install --save-dev @displaycoffee/burmecia sass vite
 ```
 
 Requires Node 22.18 or newer, since the scripts import the project's TypeScript data files directly.
+
+### Shared styles and scripts
+
+This package forwards [`@displaycoffee/common`](https://www.npmjs.com/package/@displaycoffee/common) (installed with it), so a project only needs `@displaycoffee/burmecia`:
+
+```scss
+@use 'pkg:@displaycoffee/burmecia/functions';
+@use 'pkg:@displaycoffee/burmecia/mixins';
+```
+
+```ts
+import { useRespond, useViewTransition } from '@displaycoffee/burmecia/hooks';
+import { getFonts } from '@displaycoffee/burmecia/tokens';
+import { utils } from '@displaycoffee/burmecia/utils';
+import type { UtilsType } from '@displaycoffee/burmecia/utils-types';
+```
+
+`pkg:` URLs need Sass's `NodePackageImporter` in `vite.config.js` (`css.preprocessorOptions.scss.importers: [new NodePackageImporter()]`). See the `common` README for what each file includes.
+
+### Structure
+
+- **src/_core** - The forwarded `common` styles and scripts, and the TanStack Router hooks.
+- **build** - The `burmecia` command, its generate scripts, and the Vite helpers.
+
+### hooks
+
+`@displaycoffee/burmecia/hooks` has the shared hooks from `common` (`useFormattedId`, `useRespond`), plus these for TanStack Router:
+
+- **useAvailableMinHeight(ref)** - `setAvailableMinHeight` for a React ref, re-measuring on each route change.
+- **useBodyClass(defaultPrefix)** - Adds a `page-*` class to `body` for the current route (e.g. `/some/path` to `page-some-path`), using `page-<defaultPrefix>` on the home page.
+- **useViewTransition()** - Returns a click handler that runs a TanStack Router navigation (or a state update) inside a View Transition, waiting briefly for visible images to load.
 
 ### Commands
 
@@ -17,6 +48,7 @@ Run these from the project root (npm scripts do this automatically). They follow
 - **burmecia src** - Builds `src/index.html` from the included HTML template, filling in the `head` (meta tags, favicons, theme colors, font preloads, and preloaded `@font-face` styles) and `body` targets from `src/_core/data`.
 - **burmecia dist** - Post-processes `dist/index.html` after `vite build`: loads CSS without blocking render and moves the preloaded styles after the scripts.
 - **burmecia public** - Builds `public/manifest.json` from the site, favicon, and color data.
+- **burmecia tokens** - Runs `tokens-generate` from `@displaycoffee/common`, compiling `src/_core/tokens` into `_root.scss`, `_theme.scss`, and `theme.json`.
 - **burmecia sitemap** - Generates `vite.sitemap.js` for `vite-plugin-sitemap`, using the internal navigation items that have `includeInSitemap` set. The `public/assets` folders (including each folder in `assets/images`) are excluded.
 
 Example `package.json` scripts:
@@ -26,7 +58,7 @@ Example `package.json` scripts:
 "generate:dist": "burmecia dist && npx prettier --write dist/index.html --ignore-path /dev/null",
 "generate:public": "burmecia public && npx prettier --write public/manifest.json",
 "generate:sitemap": "burmecia sitemap && npx prettier --write vite.sitemap.js",
-"generate:tokens": "tokens-generate",
+"generate:tokens": "burmecia tokens",
 "build": "npm run generate:tokens && npm run generate:sitemap && npm run generate:dev && vite build && npm run generate:dist && npm run generate:public"
 ```
 
@@ -36,8 +68,7 @@ Example `package.json` scripts:
 import { assetFileNames, chunkFileNames, cssTarget, entryFileNames, tokensWatch } from '@displaycoffee/burmecia/vite';
 ```
 
-- **tokensWatch()** - A dev-only plugin that re-runs `tokens-generate` from [`@displaycoffee/tokens`](https://www.npmjs.com/package/@displaycoffee/tokens) whenever a token file in `src/_core/tokens` changes.
-- **cssTarget** - CSS build targets for `build.cssTarget`. Vite's defaults with Safari / iOS lowered to 16.3, so Lightning CSS keeps `min-width` / `max-width` media queries instead of rewriting them to range syntax like `(width>=768px)`.
+- **tokensWatch()** and **cssTarget** - Forwarded from [`@displaycoffee/common`](https://www.npmjs.com/package/@displaycoffee/common) (see its README).
 - **assetFileNames(file)** - Names CSS by route (e.g. `assets/css/styles.page-two.[hash].css`) and other assets by their own name.
 - **chunkFileNames(file)** - Names route chunks by route instead of `index` (e.g. `assets/js/bundle.page-two.lazy.[hash].js`).
 - **entryFileNames()** - Names the entry bundle `assets/js/bundle.[hash].js`.

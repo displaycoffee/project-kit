@@ -1,0 +1,59 @@
+{
+	"name": "@displaycoffee/memoria",
+	"description": "Vite helpers, head helpers, a tokens command, and the shared @displaycoffee/common styles and scripts for the memoria Astro project.",
+	"version": "1.0.0",
+	"type": "module",
+	"author": "displaycoffee",
+	"license": "ISC",
+	"homepage": "https://github.com/displaycoffee/project-kit/tree/production/memoria#readme",
+	"exports": {
+		"./functions": {
+			"sass": "./src/_core/styles/_functions.scss"
+		},
+		"./hooks": "./src/_core/scripts/hooks.ts",
+		"./layout/head": "./src/layout/head/head.ts",
+		"./mixins": {
+			"sass": "./src/_core/styles/_mixins.scss"
+		},
+		"./tokens": {
+			"types": "./src/_core/scripts/tokens.d.ts",
+			"default": "./src/_core/scripts/tokens.js"
+		},
+		"./utils": "./src/_core/scripts/utils.ts",
+		"./utils-types": "./src/_core/scripts/utils-types.d.ts",
+		"./vite": "./build/vite.js"
+	},
+	"bin": {
+		"memoria": "build/cli.js"
+	},
+	"files": [
+		"build",
+		"src"
+	],
+	"engines": {
+		"node": ">=22.18.0"
+	},
+	"dependencies": {
+		"@displaycoffee/common": "^1.0.0"
+	},
+	"peerDependencies": {
+		"react": "^19.0.0",
+		"vite": "^8.0.0"
+	},
+	"peerDependenciesMeta": {
+		"react": {
+			"optional": true
+		}
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/displaycoffee/project-kit.git",
+		"directory": "memoria"
+	},
+	"bugs": {
+		"url": "https://github.com/displaycoffee/project-kit/issues"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

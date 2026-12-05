@@ -1,0 +1,59 @@
+{
+	"name": "@displaycoffee/common",
+	"description": "Sass functions and mixins, React hooks, utility functions, design token generation, and Vite helpers shared by every project.",
+	"version": "1.0.0",
+	"type": "module",
+	"author": "displaycoffee",
+	"license": "ISC",
+	"homepage": "https://github.com/displaycoffee/project-kit/tree/production/common#readme",
+	"exports": {
+		"./functions": {
+			"sass": "./src/_core/styles/_functions.scss"
+		},
+		"./hooks": "./src/_core/scripts/hooks.ts",
+		"./mixins": {
+			"sass": "./src/_core/styles/_mixins.scss"
+		},
+		"./tokens": {
+			"types": "./src/_core/scripts/tokens.d.ts",
+			"default": "./src/_core/scripts/tokens.js"
+		},
+		"./tokens-generate": "./build/tokens-generate.js",
+		"./utils": "./src/_core/scripts/utils.ts",
+		"./utils-types": "./src/_core/scripts/utils-types.d.ts",
+		"./vite": "./build/vite.js"
+	},
+	"bin": {
+		"tokens-generate": "build/tokens-generate.js"
+	},
+	"files": [
+		"build",
+		"src"
+	],
+	"dependencies": {
+		"style-dictionary": "^5.5.5"
+	},
+	"peerDependencies": {
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0"
+	},
+	"peerDependenciesMeta": {
+		"react": {
+			"optional": true
+		},
+		"react-dom": {
+			"optional": true
+		}
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/displaycoffee/project-kit.git",
+		"directory": "common"
+	},
+	"bugs": {
+		"url": "https://github.com/displaycoffee/project-kit/issues"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
