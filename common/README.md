@@ -68,7 +68,7 @@ Neither file outputs any CSS on its own, so they're safe to `@use` in any styles
 
 #### mixins
 
-- **Layout** - `flex-layout`, `gap-width`, `grid-layout`, `position`, `position-fill`, `sizing`.
+- **Layout** - `flex-layout`, `gap-width`, `grid-layout`, `margin-trim`, `position`, `position-fill`, `sizing`.
 - **Responsive** - `respond($breakpoint, $rule: 'min-width')` wraps `@content` in a media query. Unitless breakpoints get `px`.
 - **Text** - `ellipsis`, `line-clamp`, `text-decoration`, `placeholder`.
 - **Images and icons** - `object-fit`, `icon-sizing`.
