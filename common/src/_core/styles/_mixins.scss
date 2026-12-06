@@ -138,7 +138,7 @@
 // Resize icons
 @mixin icon-sizing($size) {
 	@if $size {
-		@include sizing($size, $size);
+		@include sizing($size);
 		line-height: $size;
 	}
 }
