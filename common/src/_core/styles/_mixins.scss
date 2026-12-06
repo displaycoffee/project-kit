@@ -230,7 +230,8 @@
 }
 
 // Quick width and height sizing
-@mixin sizing($width, $height) {
+// Note: $height defaults to $width, so sizing(16px) makes a 16px square
+@mixin sizing($width, $height: $width) {
 	width: $width;
 	height: $height;
 }
