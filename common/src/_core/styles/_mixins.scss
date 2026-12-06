@@ -151,6 +151,21 @@
 	-webkit-line-clamp: $lines;
 }
 
+// Mixin to space text elements and the direct children of $selector, removing the last child's bottom margin
+// Example: @include margin-trim(20px);
+@mixin margin-trim($spacing, $selector: '.margin-trim', $selectors: (p, h1, h2, h3, h4, h5, h6), $selectors-children: (div, fieldset, figure, section)) {
+	$margin-trim-selectors: list.join($selectors, (), $separator: comma);
+	@each $element in $selectors-children {
+		$margin-trim-selectors: list.append($margin-trim-selectors, '#{$selector} > #{$element}', $separator: comma);
+	}
+	#{$margin-trim-selectors} {
+		margin: 0 0 $spacing 0;
+	}
+	#{$selector} > *:last-child {
+		margin-bottom: 0;
+	}
+}
+
 // Image / object fit properties
 @mixin object-fit($position, $fit) {
 	object-position: $position;

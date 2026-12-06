@@ -1,7 +1,7 @@
 {
 	"name": "@displaycoffee/common",
 	"description": "Sass functions and mixins, React hooks, utility functions, design token generation, and Vite helpers shared by every project.",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"type": "module",
 	"author": "displaycoffee",
 	"license": "ISC",
