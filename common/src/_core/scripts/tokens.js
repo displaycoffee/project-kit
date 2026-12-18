@@ -69,16 +69,20 @@ export const getFonts = (themeJson) => {
 	return keys.map((font) => {
 		const current = getString(font).trim();
 		const key = font.includes('header') ? 'header' : 'body';
-		const weight = font.includes('bold') ? 700 : 400;
+		const isBold = font.includes('bold');
 		const srcSplit = current.split('.');
+
+		// A weight in the file name (e.g. commit-mono-200.woff2 or commit-mono-200-italic.woff2) sets the font-face weight
+		// Note: files without one use 700 for bold keys and 400 for the rest
+		const weightMatch = current.match(/-(\d{3})(?:-italic)?\.\w+$/);
+		const weight = weightMatch ? Number(weightMatch[1]) : isBold ? 700 : 400;
 
 		// Fonts can be files or already installed on the device (e.g. local('Courier New'))
 		const isLocal = current.startsWith('local(');
 
-		// Preload the non-italic file each family uses first: regular for body text, and the header weight token for headers
+		// Preload the first file each family needs: the src-body file for body text, and the non-italic file matching the header weight token for headers
 		// Note: local fonts aren't downloaded, so they're never preloaded
-		const preloadWeight = key === 'header' ? json['weight-header'] : 400;
-		const isPreload = !isLocal && !font.includes('italic') && weight === preloadWeight;
+		const isPreload = !isLocal && (key === 'header' ? !font.includes('italic') && weight === json['weight-header'] : font === 'src-body');
 
 		return {
 			display: 'swap',

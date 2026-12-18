@@ -1,7 +1,7 @@
 {
 	"name": "@displaycoffee/alexandria",
 	"description": "Dev and build scripts, Next.js config, head helpers, and the shared @displaycoffee/common styles and scripts for Alexandria-based Next.js projects.",
-	"version": "2.0.0",
+	"version": "2.1.0",
 	"type": "module",
 	"author": "displaycoffee",
 	"license": "ISC",
@@ -37,7 +37,7 @@
 		"node": ">=22.18.0"
 	},
 	"dependencies": {
-		"@displaycoffee/common": "^1.0.0",
+		"@displaycoffee/common": "^1.3.0",
 		"@iconify/utils": "^3.1.7"
 	},
 	"peerDependencies": {

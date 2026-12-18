@@ -156,6 +156,10 @@ export const fonts = getFonts(themeJson);
 - **getFallbacks(themeJson)** - Fallback `@font-face` details from the `fallback` tokens.
 - **getFavicons(themeJson)** - Favicon links and manifest icons from the `favicon` tokens.
 - **getFonts(themeJson)** - `@font-face` and preload details from the `font` tokens. Supports local fonts like `local('Courier New')`.
+  - **Weights:** a three-digit weight at the end of a file name sets its `font-weight`, e.g. `commit-mono-200.woff2` (200) or `commit-mono-200-italic.woff2` (200 italic). The number has to follow a `-` and come right before the extension or `-italic`. Files without one use 700 for `bold` keys (`body-bold`, `header-bold-italic`) and 400 for the rest.
+  - **Styles:** keys with `italic` are `font-style: italic`, and the rest are `normal`.
+  - **Preloads:** the `src.body` file is preloaded for body text, whatever its weight. For headers, the non-italic file whose weight matches `font.weight.header` is preloaded. Local fonts are never preloaded.
+  - Body and header fonts with the same `font.name` need different files for each weight and style, or the later `@font-face` rule wins. If headers use the body font, point `font.family.header` at the body's name and leave out the header `src` tokens.
 - **getSettings(themeJson)** - Theme settings (`default`, `alternate`, `system`) from the `setting` tokens.
 
 The helpers are plain JavaScript, so Node build scripts can import them directly. Types (`Fallback`, `Favicon`, `Font`, `Settings`, `ThemeMode`) are exported for TypeScript projects.
