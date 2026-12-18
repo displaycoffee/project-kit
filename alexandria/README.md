@@ -49,7 +49,7 @@ Run these from the project root (npm scripts do this automatically). They follow
 
 - **alexandria dev** - Runs the token and icon generators, starts `next dev --experimental-https`, and re-runs a generator when its sources change (`src/_core/tokens/*.json` except `theme.json`, and `src/_core/data/icons.json`). Extra arguments are passed to `next dev`, e.g. `npm run dev -- --port 3001`. Turbopack has no plugin API, so this runs alongside Next instead of inside `next.config.ts` like `@displaycoffee/burmecia`'s `tokensWatch()` Vite plugin.
 - **alexandria tokens** - Runs `tokens-generate` from `@displaycoffee/common` once (`alexandria dev` already runs and watches it).
-- **alexandria icons** - Builds `src/_core/data/icons.ts` with only the icons listed in `icons.json`, so full icon sets never reach the browser. `icons.json` is `{ "<set prefix>": [...names] }`, and each set needs its `@iconify-json/<prefix>` package installed. Icons from `lucide` stay unprefixed (`x`), others are keyed `prefix:name`.
+- **alexandria icons** - Builds `src/_core/data/icons.ts` with only the icons listed in `icons.json`, so full icon sets never reach the browser. `icons.json` is `{ "<set prefix>": [...names] }`, and each set needs its `@iconify-json/<prefix>` package installed. Icons from the default set stay unprefixed (`x`), and others are keyed `prefix:name` (`mdi:home`). The default set is `lucide`, or another set named with `"$default"`, e.g. `{ "$default": "pixelarticons", "pixelarticons": [...names] }`. Keys starting with `$` (like `$description`) aren't icon sets.
 
 Example `package.json` scripts:
 
