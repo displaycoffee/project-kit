@@ -13,16 +13,17 @@ const outputPath = path.resolve('src/_core/data/icons.ts');
 // icons.json is { "$description": '...', "<set prefix>": [...names] }, since JSON doesn't allow comments
 // Each key is an Iconify set prefix and needs its @iconify-json/<prefix> package installed as a devDependency
 const list = JSON.parse(fs.readFileSync(listPath, 'utf8'));
+
+/* Icon set whose names stay unprefixed (e.g. 'x'). Set it with "$default" in icons.json; lucide if left out, matching the Vite projects */
+/* Icons from other sets are keyed as 'prefix:name' (e.g. 'mdi:home') */
+const defaultSet = typeof list.$default === 'string' ? list.$default : 'lucide';
+
 const prefixes = Object.keys(list)
 	.filter((key) => !key.startsWith('$'))
 	.sort((a, b) => (a == defaultSet ? -1 : b == defaultSet ? 1 : a.localeCompare(b)));
 
 const entries = new Map();
 const errors = [];
-
-/* Icon set whose names stay unprefixed (e.g. 'x'). Set it with "$default" in icons.json; lucide if left out, matching the Vite projects */
-/* Icons from other sets are keyed as 'prefix:name' (e.g. 'mdi:home') */
-const defaultSet = typeof list.$default === 'string' ? list.$default : 'lucide';
 
 for (const prefix of prefixes) {
 	// Load the icon set package for this prefix
