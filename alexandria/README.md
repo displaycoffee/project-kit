@@ -41,7 +41,7 @@ Next.js resolves `pkg:` URLs without extra config. See the `common` README for w
 
 - **useAvailableMinHeight(ref)** - `setAvailableMinHeight` for a React ref, re-measuring on each route change (using `usePathname()`).
 - **useBodyClass(defaultPrefix)** - Adds a `page-*` class to `body` for the current route (e.g. `/some/path` to `page-some-path`), using `page-<defaultPrefix>` on the home page. The class is added after hydration, so it isn't in the server HTML on first load.
-- **useViewTransition()** - Returns a click handler that runs a `router.push()` navigation (or a state update) inside a View Transition. Since `router.push()` can't be awaited, it waits for the new pathname to render (capped at 2 seconds), then briefly for visible images to load. It also names a new `.content` element when moving between route groups swaps the layout.
+- **useViewTransition(options?)** - Returns a handler, `(event, target)`, that runs a `router.push()` navigation (or a state update) inside a View Transition. Pass `null` for the event when there's no click, e.g. a state update at the end of a form action. Without View Transition support, or with a modifier key held, a state update still runs, just without the transition. Since `router.push()` can't be awaited, it waits for the new pathname to render (capped at 2 seconds), then briefly for visible images to load. It also names the new element when the update swaps it (e.g. moving between route groups swaps the layout). By default it transitions `.content` as `page-content`. Pass `{ selector, name }` to transition another element instead, e.g. `useViewTransition({ selector: '.tv-screen', name: 'tv-screen' })` for part of a page that changes with state, styled with `::view-transition-*(tv-screen)`.
 
 ### Commands
 
