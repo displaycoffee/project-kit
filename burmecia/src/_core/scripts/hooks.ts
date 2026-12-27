@@ -43,21 +43,32 @@ export const useBodyClass = (defaultPrefix: string) => {
 	}, [location.pathname, defaultPrefix]);
 };
 
-export const useViewTransition = () => {
+type ViewTransitionOptions = {
+	name?: string; // the view-transition-name to style with ::view-transition-*(name)
+	selector?: string; // the element that transitions (the first match)
+};
+
+export const useViewTransition = (options: ViewTransitionOptions = {}) => {
 	// Custom hook to use View Transitions API
+	// Note: transitions .content as page-content by default, or another element (e.g. part of a page that changes with state)
+	const { name = 'page-content', selector = '.content' } = options;
 	const navigate = useNavigate();
 	const location = useLocation();
 
-	return (e: MouseEvent<HTMLElement>, target: string | (() => void)) => {
+	// Note: pass null for e when there's no click to read (e.g. a state update at the end of a form action)
+	return (e: MouseEvent<HTMLElement> | null, target: string | (() => void)) => {
 		const isUrl = typeof target === 'string';
 
-		if (!document.startViewTransition || e.ctrlKey || e.metaKey || e.shiftKey || (isUrl && target === location.pathname)) {
+		if (!document.startViewTransition || e?.ctrlKey || e?.metaKey || e?.shiftKey || (isUrl && target === location.pathname)) {
+			// Skip the transition, but still run a state update (a link navigates on its own once the click isn't prevented)
+			if (!isUrl) target();
 			return false;
 		} else {
-			e.preventDefault();
+			e?.preventDefault();
 
-			const contentEl = document.querySelector('.content') as HTMLElement;
-			if (contentEl) contentEl.style.viewTransitionName = 'page-content';
+			const contentEl = document.querySelector<HTMLElement>(selector);
+			if (contentEl) contentEl.style.viewTransitionName = name;
+			let newContentEl: HTMLElement | null = null;
 
 			void document
 				.startViewTransition(async () => {
@@ -68,8 +79,13 @@ export const useViewTransition = () => {
 						flushSync(() => target());
 					}
 
+					// The update can swap the element for a new one (e.g. a keyed component remounts), which needs the name too
+					// Note: without it, the old snapshot has nothing to transition to and the element swaps instantly
+					newContentEl = document.querySelector<HTMLElement>(selector);
+					if (newContentEl && newContentEl !== contentEl) newContentEl.style.viewTransitionName = name;
+
 					// Wait for visible images that haven't loaded, so the content doesn't change size mid-transition
-					const pendingImages = [...document.querySelectorAll<HTMLImageElement>('.content img')].filter((img) => {
+					const pendingImages = [...document.querySelectorAll<HTMLImageElement>(`${selector} img`)].filter((img) => {
 						return !img.complete && img.getBoundingClientRect().top < window.innerHeight;
 					});
 					pendingImages.forEach((img) => {
@@ -84,6 +100,7 @@ export const useViewTransition = () => {
 				})
 				.finished.finally(() => {
 					if (contentEl) contentEl.style.viewTransitionName = '';
+					if (newContentEl) newContentEl.style.viewTransitionName = '';
 				});
 		}
 	};

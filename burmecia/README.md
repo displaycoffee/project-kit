@@ -39,7 +39,7 @@ import type { UtilsType } from '@displaycoffee/burmecia/utils-types';
 
 - **useAvailableMinHeight(ref)** - `setAvailableMinHeight` for a React ref, re-measuring on each route change.
 - **useBodyClass(defaultPrefix)** - Adds a `page-*` class to `body` for the current route (e.g. `/some/path` to `page-some-path`), using `page-<defaultPrefix>` on the home page.
-- **useViewTransition()** - Returns a click handler that runs a TanStack Router navigation (or a state update) inside a View Transition, waiting briefly for visible images to load.
+- **useViewTransition(options?)** - Returns a handler, `(event, target)`, that runs a TanStack Router navigation (or a state update) inside a View Transition, waiting briefly for visible images to load. It also names the new element when the update swaps it (e.g. a keyed component remounts). By default it transitions `.content` as `page-content`. Pass `{ selector, name }` to transition another element instead, e.g. `useViewTransition({ selector: '.gallery-image', name: 'gallery-image' })`, styled with `::view-transition-*(gallery-image)`. Pass `null` for the event when there's no click, e.g. a state update at the end of a form action. Without View Transition support, or with a modifier key held, a state update still runs, just without the transition.
 
 ### Commands
 

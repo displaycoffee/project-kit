@@ -1,7 +1,7 @@
 {
 	"name": "@displaycoffee/burmecia",
 	"description": "Build scripts, Vite helpers, and the shared @displaycoffee/common styles and scripts for Burmecia-based React projects.",
-	"version": "2.1.0",
+	"version": "2.2.0",
 	"type": "module",
 	"author": "displaycoffee",
 	"license": "ISC",
