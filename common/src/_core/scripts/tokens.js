@@ -60,6 +60,9 @@ export const getFonts = (themeJson) => {
 	const json = themeJson.font ?? {};
 	const keys = Object.keys(json).filter((key) => key.startsWith('src-'));
 
+	// Preload tokens (e.g. font.preload.header-bold) replace the default preloads, so only the files set to true are preloaded
+	const hasPreloadTokens = Object.keys(json).some((key) => key.startsWith('preload-'));
+
 	/* Get a token as a string (src and name tokens are always strings) */
 	const getString = (name) => {
 		const value = json[name];
@@ -80,9 +83,10 @@ export const getFonts = (themeJson) => {
 		// Fonts can be files or already installed on the device (e.g. local('Courier New'))
 		const isLocal = current.startsWith('local(');
 
-		// Preload the first file each family needs: the src-body file for body text, and the non-italic file matching the header weight token for headers
+		// Without preload tokens, preload the first file each family needs: the src-body file for body text, and the non-italic file matching the header weight token for headers
 		// Note: local fonts aren't downloaded, so they're never preloaded
-		const isPreload = !isLocal && (key === 'header' ? !font.includes('italic') && weight === json['weight-header'] : font === 'src-body');
+		const isDefaultPreload = key === 'header' ? !font.includes('italic') && weight === json['weight-header'] : font === 'src-body';
+		const isPreload = !isLocal && (hasPreloadTokens ? json[font.replace('src-', 'preload-')] === true : isDefaultPreload);
 
 		return {
 			display: 'swap',

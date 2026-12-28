@@ -158,7 +158,16 @@ export const fonts = getFonts(themeJson);
 - **getFonts(themeJson)** - `@font-face` and preload details from the `font` tokens. Supports local fonts like `local('Courier New')`.
   - **Weights:** a three-digit weight at the end of a file name sets its `font-weight`, e.g. `commit-mono-200.woff2` (200) or `commit-mono-200-italic.woff2` (200 italic). The number has to follow a `-` and come right before the extension or `-italic`. Files without one use 700 for `bold` keys (`body-bold`, `header-bold-italic`) and 400 for the rest.
   - **Styles:** keys with `italic` are `font-style: italic`, and the rest are `normal`.
-  - **Preloads:** the `src.body` file is preloaded for body text, whatever its weight. For headers, the non-italic file whose weight matches `font.weight.header` is preloaded. Local fonts are never preloaded.
+  - **Preloads:** by default, the `src.body` file is preloaded for body text, whatever its weight. For headers, the non-italic file whose weight matches `font.weight.header` is preloaded. Local fonts are never preloaded.
+  - **Preload tokens:** to choose the files yourself, add `font.preload` tokens named after the `src` keys, set to `true` (use `"$extensions": { "sass": false }` to keep them out of Sass). Once any preload token exists, it replaces the default, so only the files set to `true` are preloaded. Set one to `false` to preload nothing. Only preload files that show up on first render: a preloaded file downloads whether the page uses it or not, while an `@font-face` file only downloads when text uses it.
+
+    ```json
+    "preload": {
+    	"header": { "$value": true, "$extensions": { "sass": false } },
+    	"header-bold": { "$value": true, "$extensions": { "sass": false } },
+    	"body": { "$value": true, "$extensions": { "sass": false } }
+    }
+    ```
   - Body and header fonts with the same `font.name` need different files for each weight and style, or the later `@font-face` rule wins. If headers use the body font, point `font.family.header` at the body's name and leave out the header `src` tokens.
 - **getSettings(themeJson)** - Theme settings (`default`, `alternate`, `system`) from the `setting` tokens.
 
