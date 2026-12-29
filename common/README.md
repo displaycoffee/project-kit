@@ -153,12 +153,13 @@ import themeJson from '../tokens/theme.json' with { type: 'json' };
 export const fonts = getFonts(themeJson);
 ```
 
-- **getFallbacks(themeJson)** - Fallback `@font-face` details from the `fallback` tokens.
+- **getFallbacks(themeJson)** - Fallback `@font-face` details from the `fallback` tokens. Families work the same way as in `getFonts`.
 - **getFavicons(themeJson)** - Favicon links and manifest icons from the `favicon` tokens.
 - **getFonts(themeJson)** - `@font-face` and preload details from the `font` tokens. Supports local fonts like `local('Courier New')`.
+  - **Families:** the first word of a `src` key is its family, and the rest is the variant (`header-bold-italic` is the `header` family). The family's `font.name` token sets its `font-family`, so `body` and `header` work like any other. To add one, e.g. `buttons`, add `font.name.buttons` and `font.src.buttons` (plus `-bold` / `-italic` variants if needed), and a `font.family.buttons` token for Sass. Family names have to be one word. If `font.family.buttons` names a fallback (`{fallback.name.buttons}`), that fallback token has to exist too, or reuse one (`{fallback.name.header}`). Otherwise Style Dictionary stops with a reference error.
   - **Weights:** a three-digit weight at the end of a file name sets its `font-weight`, e.g. `commit-mono-200.woff2` (200) or `commit-mono-200-italic.woff2` (200 italic). The number has to follow a `-` and come right before the extension or `-italic`. Files without one use 700 for `bold` keys (`body-bold`, `header-bold-italic`) and 400 for the rest.
   - **Styles:** keys with `italic` are `font-style: italic`, and the rest are `normal`.
-  - **Preloads:** by default, the `src.body` file is preloaded for body text, whatever its weight. For headers, the non-italic file whose weight matches `font.weight.header` is preloaded. Local fonts are never preloaded.
+  - **Preloads:** by default, each family's base file is preloaded (`src.body`, `src.buttons`), whatever its weight. Headers are the exception: the non-italic header file whose weight matches `font.weight.header` is preloaded. Local fonts are never preloaded.
   - **Preload tokens:** to choose the files yourself, add `font.preload` tokens named after the `src` keys, set to `true` (use `"$extensions": { "sass": false }` to keep them out of Sass). Once any preload token exists, it replaces the default, so only the files set to `true` are preloaded. Set one to `false` to preload nothing. Only preload files that show up on first render: a preloaded file downloads whether the page uses it or not, while an `@font-face` file only downloads when text uses it.
 
     ```json

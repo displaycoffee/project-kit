@@ -64,6 +64,15 @@ export const useViewTransition = (options: ViewTransitionOptions = {}) => {
 		resolveNavigation.current = null;
 	}, [pathname]);
 
+	// The component that started the navigation can unmount before the pathname effect runs (e.g. a link in the page content, or in a route group layout when moving between groups)
+	// Note: it unmounts as the new page commits, so the navigation is done by then (without this, the transition waits for the 2 second cap)
+	useLayoutEffect(() => {
+		return () => {
+			resolveNavigation.current?.();
+			resolveNavigation.current = null;
+		};
+	}, []);
+
 	// Note: pass null for e when there's no click to read (e.g. a state update at the end of a form action)
 	return (e: MouseEvent<HTMLElement> | null, target: Route | (() => void)) => {
 		const isUrl = typeof target === 'string';

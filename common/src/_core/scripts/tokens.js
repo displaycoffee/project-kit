@@ -1,3 +1,7 @@
+/* Get the family a src token belongs to: the first word after src- (e.g. src-header-bold-italic is header, src-buttons is buttons) */
+/* Note: so family names are one word, and the rest of the key is its bold / italic variant */
+const getFamilyKey = (srcKey) => srcKey.replace('src-', '').split('-')[0];
+
 /* Build fallback font families */
 /* Note: fallback tokens are optional, so a project without them gets an empty list */
 export const getFallbacks = (themeJson) => {
@@ -5,7 +9,7 @@ export const getFallbacks = (themeJson) => {
 	const keys = Object.keys(json).filter((key) => key.startsWith('src-'));
 
 	return keys.map((fallback) => {
-		const key = fallback.includes('header') ? 'header' : 'body';
+		const key = getFamilyKey(fallback);
 
 		return {
 			family: json[`name-${key}`],
@@ -71,7 +75,7 @@ export const getFonts = (themeJson) => {
 
 	return keys.map((font) => {
 		const current = getString(font).trim();
-		const key = font.includes('header') ? 'header' : 'body';
+		const key = getFamilyKey(font);
 		const isBold = font.includes('bold');
 		const srcSplit = current.split('.');
 
@@ -83,9 +87,9 @@ export const getFonts = (themeJson) => {
 		// Fonts can be files or already installed on the device (e.g. local('Courier New'))
 		const isLocal = current.startsWith('local(');
 
-		// Without preload tokens, preload the first file each family needs: the src-body file for body text, and the non-italic file matching the header weight token for headers
+		// Without preload tokens, preload the first file each family needs: the non-italic file matching the header weight token for headers, and the base file (e.g. src-body or src-buttons) for every other family
 		// Note: local fonts aren't downloaded, so they're never preloaded
-		const isDefaultPreload = key === 'header' ? !font.includes('italic') && weight === json['weight-header'] : font === 'src-body';
+		const isDefaultPreload = key === 'header' ? !font.includes('italic') && weight === json['weight-header'] : font === `src-${key}`;
 		const isPreload = !isLocal && (hasPreloadTokens ? json[font.replace('src-', 'preload-')] === true : isDefaultPreload);
 
 		return {
